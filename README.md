@@ -6,7 +6,9 @@ This PyTorch repository investigates cross-modal affective classification from p
 
 To balance engineering throughput with interpretability, the pipeline decouples frozen convolutional feature extraction into serialized **HDF5** stores before sequence modeling. Architecturally, inspired by dual-semantic visual modeling ([Xu & Mao, 2017](#references)), the **MVSA** experiments dynamically weight environmental scene context (Places365) against object-level concepts (ImageNet) via per-image visual attention. Meanwhile, the **MSED** model jointly predicts *sentiment*, *emotion*, and *desire* by combining projected text and image representations in a shared latent space using a learned pair of global modality weights.
 
-> **Why Macro-F1 Matters Under Class Imbalance:** On `MVSA-Multiple`, a naive majority-class classifier (always predicting *Positive*) achieves **66.47% accuracy** but only **26.62% Macro-F1** on the validation split. Incorporating inverse square-root class weighting and visual fusion reaches **66.18% accuracy** while doubling **Macro-F1 to 53.00%**, exposing substantial gains on minority (*Neutral* and *Negative*) classes that raw accuracy obscures.
+*Project Evolution:* Initiated in October 2025 with a first end-to-end prototype completed in January 2026, this repository reflects the late-2026 refactored release (`v1.0.0`) incorporating class-balanced loss weighting, dual-backbone Grad-CAM / token saliency attribution, and cross-split data forensics.
+
+> **Why Macro-F1 Matters Under Class Imbalance:** On `MVSA-Multiple`, a naive majority-class classifier (always predicting *Positive*) achieves **66.47% accuracy** but only **26.62% Macro-F1** on the validation split. Incorporating inverse square-root class weighting and visual fusion reaches **66.18% accuracy** while nearly doubling **Macro-F1 to 53.00%**, exposing substantial gains on minority (*Neutral* and *Negative*) classes that raw accuracy obscures.
 
 ---
 
@@ -100,7 +102,7 @@ python -m pip install jupyterlab ipykernel numpy pandas h5py pillow tqdm scikit-
 Download [MVSA](https://mcrlab.net/research/mvsa-sentiment-analysis-on-multi-view-social-data/), [MSED](https://github.com/MSEDdataset/MSED), [GloVe 6B (200d)](https://github.com/stanfordnlp/GloVe), and [Places365 ResNet-50 weights](https://github.com/CSAILVision/places365), structured as follows:
 
 ```text
-multimodal-affective-analysis/
+multimodal-sentiment-analysis-MSED-MVSA/
 ├── README.md
 ├── README.zh-CN.md
 ├── data_process.ipynb

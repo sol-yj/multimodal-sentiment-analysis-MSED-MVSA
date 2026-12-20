@@ -2,11 +2,13 @@
 
 [English](README.md) · [数据预处理](data_process.ipynb) · [模型训练](training.ipynb) · [可视化诊断](visualization.ipynb)
 
-本 PyTorch 仓库针对配对社交媒体图文数据开展跨模态情感计算与多任务分类研究，涵盖 **MVSA（Single & Multiple）** 与 **MSED** 两大基准数据集。
+本仓库基于 PyTorch 构建跨模态情感与多维情绪分类管线，在 **MVSA（Single 与 Multiple）** 及 **MSED** 两大图文配对社交媒体基准数据集上开展系统实验与可解释性诊断。
 
-为兼顾训练吞吐效率与模型可解释性，整体流水线在序列建模前将冻结卷积骨干网络的视觉特征提取解耦，并序列化缓存至 **HDF5** 存储中。在模型架构上，借鉴双语义视觉建模思想（[Xu & Mao, 2017](#参考文献)），**MVSA** 实验通过单图级视觉注意力动态权衡环境场景上下文（Places365）与物体概念线索（ImageNet）；**MSED** 模型则将文本与图像表征投影至共享隐空间，利用全局可学习的模态权重对进行融合，联合预测 **情感极性（Sentiment）**、**细粒度情绪（Emotion）** 与 **人类欲望（Desire）**。
+为兼顾训练吞吐效率与模型可解释性，管线将冻结卷积骨干的视觉特征提取解耦并序列化至 **HDF5** 存储，再接入序列建模。在架构设计上，受双语义视觉建模启发（[Xu & Mao, 2017](#参考文献)），**MVSA** 实验通过样本级视觉注意力动态权衡环境场景语义（Places365）与物体概念线索（ImageNet）；**MSED** 多任务模型则将文本与图像表征投影至共享隐空间，通过一组全局可学习的模态权重完成融合，并联合预测 **情感极性（Sentiment）**、**细粒度情绪（Emotion）** 与 **动机欲望（Desire）**。
 
-> **类别不平衡下为何必须报告 Macro-F1：** 在 `MVSA-Multiple` 验证集上，始终预测多数类（*Positive*）的朴素基线即可获得 **66.47% 的准确率（Accuracy）**，但其 **Macro-F1 仅为 26.62%**。引入逆平方根类别加权与多模态视觉融合后，模型在保持 **66.18% 准确率** 的同时将 **Macro-F1 翻倍提升至 53.00%**，真实揭示了原始准确率所掩盖的少数类（*Neutral* 与 *Negative*）识别增益。
+*项目演进说明：* 本研究于 2025 年 10 月启动并于 2026 年 1 月完成首版端到端原型；当前仓库为 2026 年末重构开源的 `v1.0.0` 版本，系统引入了类别平衡损失加权、双骨干 Grad-CAM 与词级显著性归因以及跨划分数据取证分析。
+
+> **类别不平衡下为何必须关注 Macro-F1：** 在 `MVSA-Multiple` 验证集上，始终预测多数类（*Positive*）的朴素基线即可获得 **66.47% 的准确率（Accuracy）**，但其 **Macro-F1 仅为 26.62%**。引入平方根倒数类别加权与视觉融合后，模型在保持 **66.18% 准确率** 的同时将 **Macro-F1 近乎翻倍提升至 53.00%**，真实揭示了单一准确率所掩盖的少数类（*Neutral* 与 *Negative*）识别增益。
 
 ---
 
@@ -101,7 +103,7 @@ python -m pip install jupyterlab ipykernel numpy pandas h5py pillow tqdm scikit-
 请下载 [MVSA](https://mcrlab.net/research/mvsa-sentiment-analysis-on-multi-view-social-data/)、[MSED](https://github.com/MSEDdataset/MSED)、[GloVe 6B (200d)](https://github.com/stanfordnlp/GloVe) 词向量以及 [Places365 ResNet-50 预训练权重](https://github.com/CSAILVision/places365)，并按如下目录树组织文件：
 
 ```text
-multimodal-affective-analysis/
+multimodal-sentiment-analysis-MSED-MVSA/
 ├── README.md
 ├── README.zh-CN.md
 ├── data_process.ipynb
